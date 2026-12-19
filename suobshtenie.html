@@ -442,14 +442,13 @@ body.finale #soundFab { opacity: 0; pointer-events: none; }
   background: radial-gradient(ellipse at center, rgba(245,158,11,.07), transparent 62%); opacity: 0; transition: opacity 1.6s ease; }
 #msg.on { opacity: 1; }
 body.finale #msg { opacity: 0; transition: opacity 1.8s ease; }
-#msg .line { position: absolute; left: 50%; top: 50%; width: min(92vw, 1100px); text-align: center;
-  font-family: Lora, Georgia, serif; color: #f5f5f7; font-size: clamp(26px, 4.2vw, 60px); line-height: 1.3;
-  text-shadow: 0 4px 40px rgba(0,0,0,.6); opacity: 0; filter: blur(14px);
-  transform: translate(-50%, -50%) translateY(26px) scale(.97);
-  transition: opacity 1.6s ease, filter 1.6s ease, transform 2.2s cubic-bezier(.2,.7,.2,1); }
-#msg .line.on { opacity: 1; filter: blur(0); transform: translate(-50%, -50%); }
-#msg .line.off { opacity: 0; filter: blur(10px); transform: translate(-50%, -50%) translateY(-22px) scale(1.02); transition-duration: 1.2s; }
-#msg .line.gold { font-weight: 600; background: linear-gradient(180deg, #ffe3a3, #f5b14a 55%, #d98a1c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#msg { overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%); }
+#msg .roll { position: absolute; left: 50%; top: 0; width: min(90vw, 980px); text-align: center; will-change: transform;
+  font-family: Lora, Georgia, serif; color: #f5f5f7; font-size: clamp(21px, 2.5vw, 42px); line-height: 1.55; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+#msg .roll p { margin: 0 0 1.15em; }
+#msg .roll .hi { font-weight: 600; color: #fde7b4; }
+#msg .roll .gold { font-weight: 600; font-size: 1.5em; margin: 1.2em 0; background: linear-gradient(180deg, #ffe3a3, #f5b14a 55%, #d98a1c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#msg .roll .sign { font-family: Caveat, cursive; font-size: 1.7em; color: #f5c46b; margin-top: .4em; }
 </style>
 </head>
 
@@ -765,35 +764,26 @@ const SHOW = [
 ];
 
 /* ============================================================
-   СЪОБЩЕНИЕТО – редовете се появяват един по един в центъра.
-   text: редът (може <br> за нов ред), ms: колко време стои,
-   gold: true = златен ред със златни искри.
+   СЪОБЩЕНИЕТО – целият текст се върти нагоре като финални надписи.
+   Всеки елемент е абзац. class: 'hi' = подчертан, 'gold' = златен
+   със златни искри, 'sign' = подпис. MSG_SPEED = скорост (екрана/сек).
    ============================================================ */
+const MSG_SPEED = 0.034;
 const MESSAGE = [
-  { text: 'Бате Вени…', ms: 4500 },
-  { text: 'Има нещо, което нося в себе си от онази вечер.', ms: 6000 },
-  { text: 'И не мога повече да го премълчавам.', ms: 5500 },
-  { text: 'Не бях толкова пиян, колкото изглеждаше.', ms: 5500 },
-  { text: 'Престорих се.', ms: 4500 },
-  { text: 'Видях какво се случи в колата.', ms: 5500 },
-  { text: 'И в онзи миг мислех само за едно:<br>как да те опазя.', ms: 6500 },
-  { text: 'Не можех да ти кажа нищо, без някой да чуе.<br>Не можех да те спра, без някой да види.', ms: 7500 },
-  { text: 'Затова поставих теб пред себе си.<br>Нека всички гледат мен, само теб да не закачат.', ms: 7500 },
-  { text: 'Знаех, че ще се погрижиш за мен.', ms: 5500 },
-  { text: 'И ти го направи.', ms: 4500 },
-  { text: 'Взе ми ключовете. Погрижи се да ме приберат.<br>Дори слезе да ме изпратиш до вкъщи.', ms: 7500 },
-  { text: 'Това никога няма да го забравя.', ms: 5500 },
-  { text: 'Но този път исках аз да се погрижа за теб.', ms: 6000 },
-  { text: 'Съжалявам, че се тревожи за мен,<br>без да знаеш истината.', ms: 6500 },
-  { text: 'Никога не съм искал да си играя с доверието ти.', ms: 6000 },
-  { text: 'Просто в онзи момент най-важното за мен<br>беше ти да си добре.', ms: 6500 },
-  { text: 'Готов съм да жертвам себе си и името си,<br>стига ти да си добре.', ms: 7000 },
-  { text: 'И бих го направил отново.<br>Без да се замисля.', ms: 6000 },
-  { text: 'Казвал съм ти, че съм до теб. И го мисля.', ms: 6000 },
-  { text: 'Не по задължение. Не заради нещо в замяна.', ms: 6000 },
-  { text: 'А защото ми пука за теб.<br>Истински. Повече, отколкото мога да кажа.', ms: 7000 },
-  { text: 'Обичам те като брат.', ms: 7500, gold: true },
-  { text: 'Не очаквам отговор.<br>Просто исках да знаеш истината.', ms: 7500 }
+  { text: 'Бате Вени,' , cls: 'hi' },
+  { text: 'има нещо, което нося в себе си от онази вечер, и не мога повече да го премълчавам.' },
+  { text: 'Не бях толкова пиян, колкото изглеждаше. Престорих се.' },
+  { text: 'Видях какво се случи в колата. И в онзи миг мислех само за едно: как да те опазя. Не можех да ти кажа нищо, без някой да чуе. Не можех да те сръчкам, без някой да види.' },
+  { text: 'Затова поставих теб пред себе си. Нека всички гледат мен, само теб да не закачат.', cls: 'hi' },
+  { text: 'Знаех, че ще се погрижиш за мен. И ти го направи. Взе ми ключовете, погрижи се да ме приберат и дори слезе да ме изпратиш до вкъщи. Това никога няма да го забравя.' },
+  { text: 'Съжалявам, че се тревожи за мен, без да знаеш истината. Никога не съм искал да си играя с доверието ти. Просто в онзи момент най-важното за мен беше ти да си добре.' },
+  { text: 'Ти не си ми просто колега. Ти си човекът, който ми подаде ръка, без да е длъжен. Ти си ми като по-голям брат. А за брат се застава. Винаги.' },
+  { text: 'Затова няма как да позволя да ти се случи нещо лошо. Не и докато съм до теб.', cls: 'hi' },
+  { text: 'Готов съм да жертвам себе си и името си, стига ти да си добре. И бих го направил отново, без да се замисля.' },
+  { text: 'Казвал съм ти, че съм до теб, и го мисля. Не по задължение. Не заради нещо в замяна. А защото ми пука за теб. Истински.' },
+  { text: 'Обичам те като брат.', cls: 'gold' },
+  { text: 'Не очаквам отговор. Просто исках да знаеш истината.' },
+  { text: 'Марто', cls: 'sign' }
 ];
 const PHOTO_MS = 5200;          // колко дълго стои една снимка
 
@@ -1186,18 +1176,21 @@ const MUSIC_VOLUME = 0.85;
   let msgGen = 0;
   function playMessage() {
     const my = ++msgGen;
-    msgBox.innerHTML = ''; msgBox.classList.add('on');
-    const els = MESSAGE.map(m => { const p = document.createElement('p'); p.className = 'line' + (m.gold ? ' gold' : ''); p.innerHTML = m.text; msgBox.appendChild(p); return p; });
-    let i = 0;
-    (function step() {
+    msgBox.innerHTML = '<div class="roll"></div>'; msgBox.classList.add('on');
+    const roll = msgBox.firstChild;
+    MESSAGE.forEach(m => { const p = document.createElement('p'); if (m.cls) p.className = m.cls; p.innerHTML = m.text; roll.appendChild(p); });
+    const gold = roll.querySelector('.gold');
+    let burstDone = false, y = innerHeight, last = performance.now();
+    (function step(t) {
       if (my !== msgGen) return;
-      if (i > 0) { els[i - 1].classList.remove('on'); els[i - 1].classList.add('off'); }
-      if (i >= els.length) { setTimeout(() => { if (my === msgGen) { msgBox.classList.remove('on'); startFinale(); } }, 1400); return; }
-      const el = els[i], m = MESSAGE[i];
-      setTimeout(() => { if (my !== msgGen) return; el.classList.add('on'); if (m.gold) setTimeout(() => burst(el), 700); }, i > 0 ? 900 : 0);
-      i++;
-      setTimeout(step, (m.ms || 5000) + (i > 1 ? 900 : 0));
-    })();
+      const dt = Math.min(0.1, (t - last) / 1000); last = t;
+      y -= innerHeight * MSG_SPEED * dt;
+      roll.style.transform = `translate(-50%, ${y}px)`;
+      if (gold && !burstDone) { const r = gold.getBoundingClientRect(); if (r.top + r.height / 2 < innerHeight * 0.55) { burstDone = true; burst(gold); } }
+      // текстът е изцяло излязъл отгоре
+      if (y + roll.offsetHeight < innerHeight * 0.12) { msgBox.classList.remove('on'); setTimeout(() => { if (my === msgGen) startFinale(); }, 1200); return; }
+      requestAnimationFrame(step);
+    })(last);
   }
 
   function endShow() {
